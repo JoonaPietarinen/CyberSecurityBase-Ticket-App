@@ -1,0 +1,68 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}My Tickets - Support Ticket Portal{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="toolbar">
+        <h1 style="margin: 0;">Support Tickets</h1>
+        <a href="{% url 'ticket_create' %}" class="btn">+ New Ticket</a>
+    </div>
+
+    <form method="get" action="{% url 'ticket_list' %}" class="search-form">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search tickets by title...">
+        <button type="submit" class="btn btn-secondary">Search</button>
+        {% if q %}
+            <a href="{% url 'ticket_list' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if q %}
+        <p class="meta" style="margin-top: 0.75rem;">Showing results for: <strong>{{ q }}</strong></p>
+    {% endif %}
+
+    {% if tickets %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Owner</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td><a href="{% url 'ticket_detail' ticket.id %}">{{ ticket.title }}</a></td>
+                        <td>{{ ticket.owner.username }}</td>
+                        <td><span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                        <td><span class="badge badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                        <td>{{ ticket.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <div class="actions">
+                                <form method="post" action="{% url 'ticket_toggle' ticket.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">
+                                        {% if ticket.status == 'open' %}Close{% else %}Reopen{% endif %}
+                                    </button>
+                                </form>
+                                <a href="{% url 'ticket_delete' ticket.id %}" class="btn btn-danger btn-sm">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="margin-top: 1.25rem; color: #64748b;">
+            {% if q %}No tickets matched your search.{% else %}You have no support tickets yet.{% endif %}
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

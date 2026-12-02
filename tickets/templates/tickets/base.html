@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Support Ticket Portal{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            background: #f5f7fa;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+        header {
+            background: #1e293b;
+            color: #fff;
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        header a {
+            color: #e2e8f0;
+            text-decoration: none;
+            margin-right: 1rem;
+            font-weight: 500;
+        }
+        header a:hover { color: #fff; text-decoration: underline; }
+        .brand { font-size: 1.15rem; font-weight: 700; color: #fff; }
+        .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+        .nav-user { color: #94a3b8; font-size: 0.9rem; }
+        .container {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        h1, h2 { margin-top: 0; color: #0f172a; }
+        .btn {
+            display: inline-block;
+            padding: 0.45rem 0.9rem;
+            border-radius: 5px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            background: #2563eb;
+            color: #fff;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn-secondary { background: #e2e8f0; color: #1e293b; }
+        .btn-secondary:hover { background: #cbd5e1; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-sm { padding: 0.25rem 0.6rem; font-size: 0.82rem; }
+        .btn-logout {
+            background: transparent;
+            border: 1px solid #64748b;
+            color: #e2e8f0;
+            padding: 0.3rem 0.7rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .btn-logout:hover { background: #334155; }
+        .messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+        .messages li {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+        .alert-error {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%;
+            padding: 0.5rem 0.65rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            margin-bottom: 0.85rem;
+            font-family: inherit;
+        }
+        .helptext { display: block; font-size: 0.82rem; color: #64748b; margin: -0.6rem 0 0.85rem; }
+        .errorlist { color: #b91c1c; padding-left: 1.2rem; margin: 0 0 0.75rem; font-size: 0.9rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f8fafc; font-size: 0.85rem; text-transform: uppercase; color: #475569; }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-low { background: #e0f2fe; color: #0369a1; }
+        .badge-medium { background: #fef3c7; color: #92400e; }
+        .badge-high { background: #fee2e2; color: #991b1b; }
+        .badge-open { background: #dcfce7; color: #166534; }
+        .badge-closed { background: #e2e8f0; color: #475569; }
+        .actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+        .inline-form { display: inline; margin: 0; }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .search-form { display: flex; gap: 0.5rem; flex: 1; max-width: 480px; }
+        .search-form input[type="text"] { margin-bottom: 0; }
+        .meta { color: #64748b; font-size: 0.9rem; margin-bottom: 1rem; }
+        .description-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 1rem;
+            white-space: pre-wrap;
+            margin-bottom: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <a class="brand" href="{% url 'home' %}">Support Ticket Portal</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'ticket_list' %}">My Tickets</a>
+                <a href="{% url 'ticket_create' %}">New Ticket</a>
+            {% endif %}
+        </div>
+        <div class="nav-right">
+            {% if user.is_authenticated %}
+                <span class="nav-user">Signed in as <strong>{{ user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

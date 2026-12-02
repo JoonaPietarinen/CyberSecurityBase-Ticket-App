@@ -1,0 +1,18 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}New Ticket - Support Ticket Portal{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 640px; margin: 0 auto;">
+    <h1>Create Support Ticket</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button type="submit" class="btn">Create Ticket</button>
+            <a href="{% url 'ticket_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
